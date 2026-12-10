@@ -1,216 +1,472 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Censo Infantil - Registro Completo</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administradora de Comida | GastroMap 3D</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    :root {
+      --bg: linear-gradient(135deg, #09071a 0%, #241b52 55%, #151936 100%);
+      --pink: #ff2a85;
+      --cyan: #00f5d4;
+      --yellow: #fee440;
+      --purple: #9b5de5;
+      --glass: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.2);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', sans-serif; }
+    body { background: var(--bg); color: #fff; min-height: 100vh; padding-bottom: 3rem; }
+
+    header {
+      padding: 1rem 5%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+      background: rgba(9, 7, 26, 0.78);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+    }
+
+    .brand {
+      font-size: 1.45rem; font-weight: 900;
+      background: linear-gradient(90deg, var(--cyan), var(--yellow), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+
+    .btn-3d {
+      border: none; padding: 0.7rem 1.2rem; border-radius: 15px;
+      font-weight: 800; font-size: 0.9rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      text-decoration: none; transition: 0.15s;
+    }
+    .btn-3d:active { transform: translateY(3px); }
+    .btn-cyan { background: var(--cyan); color: #09071a; box-shadow: 0 5px 0 #009e88; }
+    .btn-pink { background: var(--pink); color: #fff; box-shadow: 0 5px 0 #a80049; }
+    .btn-yellow { background: var(--yellow); color: #1a1a2e; box-shadow: 0 5px 0 #b59f00; }
+
+    .container { max-width: 1200px; margin: 1.5rem auto; padding: 0 5%; }
+
+    .tabs { display: flex; gap: 0.7rem; margin-bottom: 1.4rem; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 0.75rem 1.3rem; border-radius: 16px; border: 1px solid var(--border);
+      background: var(--glass); color: #fff; font-weight: 800; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--purple); border-color: var(--cyan); box-shadow: 0 0 15px rgba(155,93,229,0.5); }
+
+    .panel {
+      display: none;
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: 26px; padding: 1.6rem; backdrop-filter: blur(16px);
+      box-shadow: 0 20px 45px rgba(0,0,0,0.4);
+    }
+    .panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    @media (max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .form-group { margin-bottom: 0.9rem; }
+    label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--cyan); margin-bottom: 0.3rem; }
+    input, select, textarea {
+      width: 100%; padding: 0.72rem 0.95rem; border-radius: 13px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.08);
+      color: #fff; font-size: 0.92rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--pink); }
+
+    .drive-box {
+      background: rgba(0, 245, 212, 0.1); border: 1px dashed var(--cyan);
+      border-radius: 16px; padding: 0.9rem; margin-bottom: 1rem;
+    }
+    .drive-gallery {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+      gap: 0.5rem; margin-top: 0.7rem; max-height: 180px; overflow-y: auto;
+    }
+    .drive-thumb { aspect-ratio: 1/1; border-radius: 10px; overflow: hidden; cursor: pointer; border: 2px solid transparent; }
+    .drive-thumb.selected { border-color: var(--yellow); }
+    .drive-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 1.2rem; font-size: 0.9rem; }
+    th, td { padding: 0.75rem; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--yellow); font-weight: 800; }
+
+    .status-toast {
+      margin-top: 1rem; padding: 0.8rem 1rem; border-radius: 14px;
+      background: rgba(0, 230, 118, 0.15); border: 1px solid #00e676;
+      color: #00e676; font-weight: 700; display: none;
+    }
+  </style>
 </head>
 <body>
 
-<header>📋 SISTEMA DE REGISTRO INFANTIL - PANEL DE CONTROL</header>
-
-<div class="container">
-    <aside class="sidebar">
-        <button id="btnAbrirRegistro" class="btn-main-registro">➕ REGISTRO BB</button>
-        
-        <button id="btnAbrirClinico" class="btn-main-clinico">💉 VACUNAS</button>
-
-        <div class="info-app">
-            <p>Utilice los botones superiores para gestionar la información del menor. Los datos se vinculan mediante el DNI.</p>
-        </div>
-    </aside>
-
-    <section class="content">
-        <div class="header-tabla">
-            <h2>Panel de Registros</h2>
-            <input type="text" id="buscador" placeholder="Buscar por DNI o Nombre..." onkeyup="filtrarTabla()">
-        </div>
-        <div class="tabla-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>DNI</th>
-                        <th>Nombre</th>
-                        <th>Distrito</th>
-                        <th>Estado</th>
-                    </tr>
-                </thead>
-                <tbody id="tbody"></tbody>
-            </table>
-        </div>
-    </section>
-</div>
-
-<div id="modalRegistro" class="modal">
-    <div class="modal-content">
-        <span class="close-modal" id="closeBB">&times;</span>
-        <form id="registroForm">
-            <div class="form-section">
-                <h3>1. Identidad y Parentesco <span id="modoForm" style="float:right; color:#d35400;">(Nuevo)</span></h3>
-                <div class="grid-2">
-                    <div class="form-group">
-                        <label>DNI del Niño:</label>
-                        <input type="text" id="dniNino" required maxlength="8" oninput="buscarYValidarDNI()">
-                    </div>
-                    <div class="form-group">
-                        <label>Nombre Completo:</label>
-                        <input type="text" id="nombre" required>
-                    </div>
-                </div>
-                <div class="grid-2">
-                    <div class="form-group">
-                        <label>Fecha Nacimiento:</label>
-                        <input type="date" id="fechaNacimiento" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Edad Actual:</label>
-                        <input type="text" id="edad" readonly style="background:#f0f0f0;">
-                    </div>
-                </div>
-                <div class="grid-2">
-                    <div class="form-group"><label>Nombre Mamá:</label><input type="text" id="mama"></div>
-                    <div class="form-group"><label>Nombre Papá:</label><input type="text" id="papa"></div>
-                </div>
-            </div>
-
-            <div class="form-section">
-                <h3>2. Ubicación y Contacto</h3>
-                <div class="grid-3">
-                    <div class="form-group"><label>Región:</label><select id="region" onchange="cargarProvincias()"><option value="">...</option></select></div>
-                    <div class="form-group"><label>Provincia:</label><select id="provincia" onchange="cargarDistritos()"><option value="">...</option></select></div>
-                    <div class="form-group"><label>Distrito:</label><select id="distrito"><option value="">...</option></select></div>
-                </div>
-                <div class="form-group"><label>Dirección / Referencia:</label><input type="text" id="direccion"></div>
-                <div class="grid-2">
-                    <div class="form-group"><label>N° Celular:</label><input type="text" id="celular"></div>
-                    <div class="form-group">
-                        <label>Operador:</label>
-                        <select id="operador">
-                            <option value="Movistar">Movistar</option><option value="Claro">Claro</option>
-                            <option value="Entel">Entel</option><option value="Bitel">Bitel</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <div class="form-section">
-                <h3>3. Datos Clínicos y Nacimiento</h3>
-                <div class="grid-3">
-                    <div class="form-group"><label>Gestación:</label><select id="gestacion"><option value="Única">Única</option><option value="Múltiple">Múltiple</option></select></div>
-                    <div class="form-group"><label>CPN (Cant.):</label><input type="number" id="cpn"></div>
-                    <div class="form-group"><label>EG al Nacer:</label><input type="text" id="egNacer" placeholder="Semanas"></div>
-                </div>
-                <div class="grid-3">
-                    <div class="form-group"><label>Peso Nacer (gr):</label><input type="number" id="pesoNacer"></div>
-                    <div class="form-group"><label>Talla Nacer (cm):</label><input type="number" step="0.1" id="tallaNacer"></div>
-                    <div class="form-group"><label>PC Nacer (cm):</label><input type="number" step="0.1" id="pcNacer"></div>
-                </div>
-                <div class="grid-3">
-                    <div class="form-group"><label>Peso Alta (gr):</label><input type="number" id="pesoAlta"></div>
-                    <div class="form-group"><label>APGAR:</label><input type="text" id="apgar"></div>
-                    <div class="form-group">
-                        <label>G. Sanguíneo:</label>
-                        <select id="grupo">
-                            <option value="O+">O+</option><option value="O-">O-</option><option value="A+">A+</option><option value="B+">B+</option><option value="AB+">AB+</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="grid-2">
-                    <div class="form-group"><label>Lugar Parto:</label><input type="text" id="lugarParto" placeholder="EESS / Domicilio"></div>
-                    <div class="form-group">
-                        <label>Tipo Parto:</label>
-                        <select id="tipoParto"><option value="Eutócico">Eutócico</option><option value="Cesárea">Cesárea</option></select>
-                    </div>
-                </div>
-            </div>
-
-            <button type="submit" id="btnSave" class="btn-save">GUARDAR REGISTRO COMPLETO</button>
-        </form>
+  <header>
+    <div class="brand">
+      <i class="ph-fill ph-sliders-horizontal"></i>
+      <span>Administradora de Comida</span>
     </div>
-</div>
-
-<div id="modalClinico" class="modal">
-    <div class="modal-content modal-wide">
-        <span class="close-modal" id="closeClinico">&times;</span>
-        <h2 style="color: #6f42c1; text-align: center; margin-bottom: 20px;">💉 MÓDULO VACUNAS (Esquema Nacional)</h2>
-        
-        <form id="clinicoForm">
-            <div class="form-section">
-                <h3>1. Búsqueda y Vinculación</h3>
-                <div class="grid-2">
-                    <div class="form-group">
-                        <label>DNI del Niño para seguimiento:</label>
-                        <input type="text" id="dniClinico" required maxlength="8" placeholder="Ingrese DNI" oninput="buscarNombrePorDNI()">
-                    </div>
-                    <div class="form-group">
-                        <label>Nombres y Apellidos:</label>
-                        <input type="text" id="nombreClinico" readonly style="background:#f0f0f0;" placeholder="Buscando en Hoja 1...">
-                    </div>
-                </div>
-            </div>
-
-            <div class="form-section">
-                <h3>2. Fecha General y Citas</h3>
-                <div class="grid-2">
-                    <div class="form-group">
-                        <label style="color: #6f42c1;">FECHA DE APLICACIÓN (General):</label>
-                        <input type="date" id="fechaGeneralVacuna">
-                    </div>
-                    <div class="form-group">
-                        <label>Próxima Cita VACUNA:</label>
-                        <input type="date" id="fechaCitaVACUNA">
-                    </div>
-                </div>
-                <p style="font-size: 11px; color: #666; font-style: italic;">* Seleccione la fecha arriba y haga clic sobre la vacuna aplicada para registrarla.</p>
-            </div>
-
-            <div class="form-section">
-                <h3>3. Registro de Vacunas</h3>
-                <div class="grid-4">
-                    <div class="form-group"><label>BCG:</label><input type="text" id="bgc" class="vax-input" readonly placeholder="---"></div>
-                    <div class="form-group"><label>HVB RN:</label><input type="text" id="hvbRn" class="vax-input" readonly placeholder="---"></div>
-                    <div class="form-group"><label>IPV 1:</label><input type="text" id="ipv1" class="vax-input" readonly placeholder="---"></div>
-                    <div class="form-group"><label>IPV 2:</label><input type="text" id="ipv2" class="vax-input" readonly placeholder="---"></div>
-                </div>
-                <div class="grid-4">
-                    <div class="form-group"><label>IPV 3:</label><input type="text" id="ipv3" class="vax-input" readonly placeholder="---"></div>
-                    <div class="form-group"><label>PENTA 1:</label><input type="text" id="penta1" class="vax-input" readonly placeholder="---"></div>
-                    <div class="form-group"><label>PENTA 2:</label><input type="text" id="penta2" class="vax-input" readonly placeholder="---"></div>
-                    <div class="form-group"><label>PENTA 3:</label><input type="text" id="penta3" class="vax-input" readonly placeholder="---"></div>
-                </div>
-                <div class="grid-3">
-                    <div class="form-group"><label>NEUMO 1:</label><input type="text" id="neumo1" class="vax-input" readonly placeholder="---"></div>
-                    <div class="form-group"><label>NEUMO 2:</label><input type="text" id="neumo2" class="vax-input" readonly placeholder="---"></div>
-                    <div class="form-group"><label>NEUMO 3:</label><input type="text" id="neumo3" class="vax-input" readonly placeholder="---"></div>
-                </div>
-                <div class="grid-3">
-                    <div class="form-group"><label>ROTA 1:</label><input type="text" id="rota1" class="vax-input" readonly placeholder="---"></div>
-                    <div class="form-group"><label>ROTA 2:</label><input type="text" id="rota2" class="vax-input" readonly placeholder="---"></div>
-                    <div class="form-group"><label>SPR 1:</label><input type="text" id="spr1" class="vax-input" readonly placeholder="---"></div>
-                </div>
-                <div class="grid-4">
-                    <div class="form-group"><label>SPR 2:</label><input type="text" id="spr2" class="vax-input" readonly placeholder="---"></div>
-                    <div class="form-group"><label>DPT REF 1:</label><input type="text" id="dptRef1" class="vax-input" readonly placeholder="---"></div>
-                    <div class="form-group"><label>DPT REF 2:</label><input type="text" id="dptRef2" class="vax-input" readonly placeholder="---"></div>
-                    <div class="form-group"><label>IPV REF:</label><input type="text" id="ipvRef" class="vax-input" readonly placeholder="---"></div>
-                </div>
-                <div class="grid-4">
-                    <div class="form-group"><label>INFLUENZA 1:</label><input type="text" id="influenza1" class="vax-input" readonly placeholder="---"></div>
-                    <div class="form-group"><label>INFLUENZA 2:</label><input type="text" id="influenza2" class="vax-input" readonly placeholder="---"></div>
-                    <div class="form-group"><label>ANTIAMARÍLICA:</label><input type="text" id="antiamarilica" class="vax-input" readonly placeholder="---"></div>
-                    <div class="form-group"><label>HEPATITIS A:</label><input type="text" id="hepatitisA" class="vax-input" readonly placeholder="---"></div>
-                </div>
-                <div class="grid-1">
-                    <div class="form-group"><label>IPV REF 1:</label><input type="text" id="ipvRef1" class="vax-input" readonly placeholder="---"></div>
-                </div>
-            </div>
-
-            <button type="submit" id="btnSaveClinico" class="btn-save" style="background: #6f42c1;">ACTUALIZAR ESQUEMA DE VACUNAS</button>
-        </form>
+    <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+      <button class="btn-3d btn-yellow" onclick="migrarTodoAPaginaPrincipal()">
+        <i class="ph-bold ph-arrows-left-right"></i> Migrar a Página Principal
+      </button>
+      <a href="index.html" class="btn-3d btn-cyan">
+        <i class="ph-bold ph-map-trifold"></i> Ir a Página Principal
+      </a>
     </div>
-</div>
+  </header>
 
-<script src="script.js"></script>
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="cambiarTab('tabNegocio', this)">🏪 Hoja 1: Datos del Negocio</button>
+      <button class="tab-btn" onclick="cambiarTab('tabPlatos', this)">🍽️ Hoja 2: Lista de Platos (3 Columnas)</button>
+    </div>
+
+    <!-- HOJA 1: NEGOCIOS -->
+    <div class="panel active" id="tabNegocio">
+      <h2 style="font-size:1.3rem; font-weight:900; margin-bottom:1rem;">Registrar Negocio (Hoja: Negocios)</h2>
+
+      <div class="drive-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <span style="font-size:0.86rem;">📂 <b>Carpeta Google Drive:</b> Carga fotos de tu carpeta o pega enlace directo.</span>
+          <button type="button" class="btn-3d btn-cyan" style="padding:0.45rem 0.85rem; font-size:0.8rem;" onclick="sincronizarCarpetaDrive()">
+            🔄 Leer Carpeta Drive
+          </button>
+        </div>
+        <div id="driveGallery" class="drive-gallery" style="display:none;"></div>
+      </div>
+
+      <form id="formNegocio" onsubmit="guardarNegocio(event)">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Enlace de Foto de Google Drive / URL</label>
+            <input type="text" id="fotoUrl" placeholder="https://drive.google.com/file/d/..." oninput="previewFoto(this.value)">
+          </div>
+          <div class="form-group">
+            <label>O subir Foto desde Dispositivo</label>
+            <input type="file" id="fotoArchivo" accept="image/*" onchange="leerArchivo(this)">
+          </div>
+        </div>
+        <img id="imgPreview" style="width:100%; max-height:150px; object-fit:cover; border-radius:14px; margin-bottom:0.9rem; display:none;">
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label>Nombre del Negocio *</label>
+            <input type="text" id="nombre" required placeholder="Ej. El Encanto Amazónico">
+          </div>
+          <div class="form-group">
+            <label>Categoría *</label>
+            <select id="categoria">
+              <option value="Amazónico">🌴 Amazónico</option>
+              <option value="Pollería">🍗 Pollería</option>
+              <option value="Cevichería">🐟 Cevichería</option>
+              <option value="Café & Postres">🍰 Café & Postres</option>
+              <option value="Fast Food">🍔 Fast Food</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Precio Promedio</label>
+            <input type="text" id="precioPromedio" value="S/ 15 - S/ 30">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Descripción del Negocio *</label>
+          <textarea id="descripcion" rows="2" required placeholder="Especialidades, ambiente, delivery..."></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Celular Llamadas *</label>
+            <input type="tel" id="telefono" required placeholder="962000000">
+          </div>
+          <div class="form-group">
+            <label>WhatsApp (con código país, ej. 51962000000) *</label>
+            <input type="tel" id="whatsapp" required placeholder="51962000000">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Hora Apertura</label>
+            <input type="time" id="horaApertura" value="08:00">
+          </div>
+          <div class="form-group">
+            <label>Hora Cierre</label>
+            <input type="time" id="horaCierre" value="23:00">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Latitud *</label>
+            <input type="text" id="lat" required value="-9.2952">
+          </div>
+          <div class="form-group">
+            <label>Longitud *</label>
+            <input type="text" id="lng" required value="-75.9985">
+          </div>
+        </div>
+
+        <div style="display:flex; gap:0.7rem; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn-3d btn-yellow" onclick="capturarGPS()">📍 Usar mi GPS</button>
+          <button type="submit" class="btn-3d btn-pink">💾 Guardar y Migrar Negocio</button>
+        </div>
+      </form>
+
+      <div id="toastNegocio" class="status-toast"></div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Negocio</th>
+            <th>Categoría</th>
+            <th>WhatsApp</th>
+            <th>GPS</th>
+          </tr>
+        </thead>
+        <tbody id="tablaNegocios"></tbody>
+      </table>
+    </div>
+
+    <!-- HOJA 2: PLATOS (3 COLUMNAS: Plato | Precio | Nombre del Negocio) -->
+    <div class="panel" id="tabPlatos">
+      <h2 style="font-size:1.3rem; font-weight:900; margin-bottom:1rem;">Lista de Platos (Hoja: Platos — 3 Columnas)</h2>
+
+      <form id="formPlato" onsubmit="guardarPlato(event)">
+        <div class="grid-3">
+          <div class="form-group">
+            <label>Plato *</label>
+            <input type="text" id="platoNombre" required placeholder="Ej. Tacacho con cecina">
+          </div>
+          <div class="form-group">
+            <label>Precio *</label>
+            <input type="text" id="platoPrecio" required placeholder="Ej. S/ 22.00">
+          </div>
+          <div class="form-group">
+            <label>Nombre del Negocio *</label>
+            <input type="text" id="platoNegocio" list="listaNegociosDatalist" required placeholder="Ej. El Encanto Amazónico">
+            <datalist id="listaNegociosDatalist"></datalist>
+          </div>
+        </div>
+        <button type="submit" class="btn-3d btn-cyan">➕ Agregar Plato y Migrar</button>
+      </form>
+
+      <div id="toastPlato" class="status-toast"></div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Plato</th>
+            <th>Precio</th>
+            <th>Nombre del Negocio</th>
+          </tr>
+        </thead>
+        <tbody id="tablaPlatos"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4s6OJPBn7yc-ZWkNGC_RA5GeMoI6dOPd-16Mdq3Es4UCbJW7ZCMAGEq3B-gTeknjK/exec";
+
+    let negocios = JSON.parse(localStorage.getItem("gastromap_negocios")) || [];
+    let platos = JSON.parse(localStorage.getItem("gastromap_platos")) || [];
+    let fotoBase64 = "";
+
+    function cambiarTab(idTab, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(idTab).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function convertirDrive(url) {
+      if (!url) return "";
+      const m1 = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1 && m1[1]) return `https://lh3.googleusercontent.com/d/${m1[1]}=s1000`;
+      const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2 && m2[1]) return `https://lh3.googleusercontent.com/d/${m2[1]}=s1000`;
+      return url;
+    }
+
+    function previewFoto(url) {
+      const img = document.getElementById("imgPreview");
+      const d = convertirDrive(url);
+      img.src = d;
+      img.style.display = d ? "block" : "none";
+    }
+
+    function leerArchivo(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        fotoBase64 = e.target.result;
+        const img = document.getElementById("imgPreview");
+        img.src = fotoBase64;
+        img.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function capturarGPS() {
+      if (!navigator.geolocation) return alert("GPS no disponible.");
+      navigator.geolocation.getCurrentPosition(pos => {
+        document.getElementById("lat").value = pos.coords.latitude.toFixed(6);
+        document.getElementById("lng").value = pos.coords.longitude.toFixed(6);
+      });
+    }
+
+    async function sincronizarCarpetaDrive() {
+      const gal = document.getElementById("driveGallery");
+      gal.style.display = "grid";
+      gal.innerHTML = "<span style='font-size:0.8rem;'>Cargando...</span>";
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=drivePhotos`);
+        const fotos = await res.json();
+        gal.innerHTML = "";
+        if (!Array.isArray(fotos) || fotos.length === 0) {
+          gal.innerHTML = "<span style='font-size:0.8rem;'>No hay imágenes en la carpeta de Drive.</span>";
+          return;
+        }
+        fotos.forEach(f => {
+          const div = document.createElement("div");
+          div.className = "drive-thumb";
+          div.innerHTML = `<img src="${f.urlDirecta}" title="${f.nombreArchivo}">`;
+          div.onclick = () => {
+            document.querySelectorAll(".drive-thumb").forEach(x => x.classList.remove("selected"));
+            div.classList.add("selected");
+            document.getElementById("fotoUrl").value = f.urlDirecta;
+            if (!document.getElementById("nombre").value) {
+              document.getElementById("nombre").value = f.nombreArchivo;
+            }
+            previewFoto(f.urlDirecta);
+          };
+          gal.appendChild(div);
+        });
+      } catch (e) {
+        gal.innerHTML = "<span style='font-size:0.8rem; color:#ff2a85;'>Error al leer la carpeta de Drive.</span>";
+      }
+    }
+
+    async function guardarNegocio(e) {
+      e.preventDefault();
+      const urlDir = convertirDrive(document.getElementById("fotoUrl").value.trim());
+      const fotoFinal = fotoBase64 || urlDir || "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800";
+
+      const nuevo = {
+        tipo: "negocio",
+        id: Date.now(),
+        nombre: document.getElementById("nombre").value.trim(),
+        categoria: document.getElementById("categoria").value,
+        descripcion: document.getElementById("descripcion").value.trim(),
+        foto: fotoFinal,
+        imagenBase64: fotoBase64,
+        telefono: document.getElementById("telefono").value.trim(),
+        whatsapp: document.getElementById("whatsapp").value.trim().replace(/\D/g, ""),
+        lat: parseFloat(document.getElementById("lat").value),
+        lng: parseFloat(document.getElementById("lng").value),
+        precio_promedio: document.getElementById("precioPromedio").value.trim(),
+        hora_apertura: document.getElementById("horaApertura").value,
+        hora_cierre: document.getElementById("horaCierre").value,
+        video_url: "",
+        rating: "5.0"
+      };
+
+      try {
+        const r = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(nuevo) });
+        const j = await r.json();
+        if (j.foto) nuevo.foto = j.foto;
+      } catch (err) { console.error(err); }
+
+      delete nuevo.imagenBase64;
+      negocios.unshift(nuevo);
+      localStorage.setItem("gastromap_negocios", JSON.stringify(negocios));
+
+      document.getElementById("formNegocio").reset();
+      document.getElementById("imgPreview").style.display = "none";
+      fotoBase64 = "";
+      renderTablas();
+      mostrarToast("toastNegocio", "✅ Negocio guardado y migrado para la página principal.");
+    }
+
+    async function guardarPlato(e) {
+      e.preventDefault();
+      const nuevoPlato = {
+        tipo: "plato",
+        plato: document.getElementById("platoNombre").value.trim(),
+        precio: document.getElementById("platoPrecio").value.trim(),
+        negocio: document.getElementById("platoNegocio").value.trim()
+      };
+
+      try {
+        await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(nuevoPlato) });
+      } catch (err) { console.error(err); }
+
+      platos.push({
+        plato: nuevoPlato.plato,
+        precio: nuevoPlato.precio,
+        negocio: nuevoPlato.negocio
+      });
+      localStorage.setItem("gastromap_platos", JSON.stringify(platos));
+
+      document.getElementById("formPlato").reset();
+      renderTablas();
+      mostrarToast("toastPlato", "✅ Plato agregado (3 columnas: Plato, Precio, Nombre del Negocio).");
+    }
+
+    async function migrarTodoAPaginaPrincipal() {
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=getAll`);
+        const data = await res.json();
+        if (Array.isArray(data.negocios)) {
+          negocios = data.negocios;
+          localStorage.setItem("gastromap_negocios", JSON.stringify(negocios));
+        }
+        if (Array.isArray(data.platos)) {
+          platos = data.platos;
+          localStorage.setItem("gastromap_platos", JSON.stringify(platos));
+        }
+        renderTablas();
+        alert("🚀 Información sincronizada desde Google Sheets/Drive y migrada a la página principal.");
+      } catch (e) {
+        console.error(e);
+        alert("⚠️ No se pudo sincronizar con el servidor en este momento; se mantienen los datos locales.");
+      }
+    }
+
+    function mostrarToast(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => el.style.display = "none", 3500);
+    }
+
+    function renderTablas() {
+      const tbNeg = document.getElementById("tablaNegocios");
+      const dl = document.getElementById("listaNegociosDatalist");
+      tbNeg.innerHTML = "";
+      dl.innerHTML = "";
+
+      negocios.forEach(n => {
+        tbNeg.innerHTML += `<tr><td><b>${n.nombre}</b></td><td>${n.categoria}</td><td>${n.whatsapp}</td><td>${n.lat}, ${n.lng}</td></tr>`;
+        dl.innerHTML += `<option value="${n.nombre}">`;
+      });
+
+      const tbPla = document.getElementById("tablaPlatos");
+      tbPla.innerHTML = "";
+      platos.forEach(p => {
+        tbPla.innerHTML += `<tr><td>${p.plato}</td><td><b>${p.precio}</b></td><td>${p.negocio}</td></tr>`;
+      });
+    }
+
+    renderTablas();
+    migrarTodoAPaginaPrincipal();
+  </script>
 </body>
 </html>
