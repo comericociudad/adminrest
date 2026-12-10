@@ -49,13 +49,15 @@
     .btn-cyan { background: var(--cyan); color: #09071a; box-shadow: 0 5px 0 #009e88; }
     .btn-pink { background: var(--pink); color: #fff; box-shadow: 0 5px 0 #a80049; }
     .btn-yellow { background: var(--yellow); color: #1a1a2e; box-shadow: 0 5px 0 #b59f00; }
+    .btn-purple { background: var(--purple); color: #fff; box-shadow: 0 5px 0 #5f2b9e; }
 
-    .container { max-width: 1200px; margin: 1.5rem auto; padding: 0 5%; }
+    .container { max-width: 1220px; margin: 1.5rem auto; padding: 0 5%; }
 
     .tabs { display: flex; gap: 0.7rem; margin-bottom: 1.4rem; flex-wrap: wrap; }
     .tab-btn {
       padding: 0.75rem 1.3rem; border-radius: 16px; border: 1px solid var(--border);
       background: var(--glass); color: #fff; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.45rem;
     }
     .tab-btn.active { background: var(--purple); border-color: var(--cyan); box-shadow: 0 0 15px rgba(155,93,229,0.5); }
 
@@ -72,13 +74,63 @@
     @media (max-width: 768px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
     .form-group { margin-bottom: 0.9rem; }
-    label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--cyan); margin-bottom: 0.3rem; }
+    label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--cyan); margin-bottom: 0.35rem; }
     input, select, textarea {
       width: 100%; padding: 0.72rem 0.95rem; border-radius: 13px;
       border: 1px solid var(--border); background: rgba(255,255,255,0.08);
       color: #fff; font-size: 0.92rem; outline: none;
     }
+    select option { background: #161336; color: #fff; }
     input:focus, select:focus, textarea:focus { border-color: var(--pink); }
+
+    .cat-row { display: flex; gap: 0.5rem; align-items: center; }
+    .cat-preview-badge {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.35rem 0.75rem; border-radius: 999px;
+      background: rgba(0, 245, 212, 0.14); border: 1px solid var(--cyan);
+      color: var(--yellow); font-size: 0.82rem; font-weight: 800; margin-top: 0.45rem;
+    }
+
+    .icon-picker {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+      gap: 0.55rem;
+      margin-top: 0.5rem;
+    }
+    .icon-option {
+      aspect-ratio: 1/1;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.45rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .icon-option:hover { border-color: var(--cyan); transform: translateY(-2px); }
+    .icon-option.active {
+      background: rgba(255, 42, 133, 0.25);
+      border-color: var(--yellow);
+      color: var(--yellow);
+      box-shadow: 0 0 12px rgba(254, 228, 64, 0.35);
+    }
+
+    .cat-chips {
+      display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.2rem;
+    }
+    .cat-chip {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.55rem 0.9rem; border-radius: 16px;
+      background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+      font-weight: 800; font-size: 0.88rem;
+    }
+    .cat-chip i { font-size: 1.15rem; color: var(--cyan); }
+    .cat-chip button {
+      background: transparent; border: none; color: #ff6b9d;
+      cursor: pointer; font-size: 1rem; display: inline-flex; align-items: center;
+      margin-left: 0.2rem;
+    }
 
     .drive-box {
       background: rgba(0, 245, 212, 0.1); border: 1px dashed var(--cyan);
@@ -101,6 +153,10 @@
       background: rgba(0, 230, 118, 0.15); border: 1px solid #00e676;
       color: #00e676; font-weight: 700; display: none;
     }
+    .status-toast.error {
+      background: rgba(255, 42, 133, 0.18); border-color: var(--pink);
+      color: #ff9ec7;
+    }
   </style>
 </head>
 <body>
@@ -111,10 +167,10 @@
       <span>Administradora de Comida</span>
     </div>
     <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-      <button class="btn-3d btn-yellow" onclick="migrarTodoAPaginaPrincipal()">
+      <button class="btn-3d btn-yellow" onclick="migrarTodoAPaginaPrincipal(true)">
         <i class="ph-bold ph-arrows-left-right"></i> Migrar a Página Principal
       </button>
-      <a href="index.html" class="btn-3d btn-cyan">
+      <a href="../index.html" class="btn-3d btn-cyan">
         <i class="ph-bold ph-map-trifold"></i> Ir a Página Principal
       </a>
     </div>
@@ -122,8 +178,15 @@
 
   <div class="container">
     <div class="tabs">
-      <button class="tab-btn active" onclick="cambiarTab('tabNegocio', this)">🏪 Hoja 1: Datos del Negocio</button>
-      <button class="tab-btn" onclick="cambiarTab('tabPlatos', this)">🍽️ Hoja 2: Lista de Platos (3 Columnas)</button>
+      <button class="tab-btn active" onclick="cambiarTab('tabNegocio', this)">
+        <i class="ph-fill ph-storefront"></i> Hoja 1: Datos del Negocio
+      </button>
+      <button class="tab-btn" onclick="cambiarTab('tabPlatos', this)">
+        <i class="ph-fill ph-fork-knife"></i> Hoja 2: Lista de Platos (3 Columnas)
+      </button>
+      <button class="tab-btn" onclick="cambiarTab('tabClasificaciones', this)">
+        <i class="ph-fill ph-tag"></i> Clasificaciones e Íconos
+      </button>
     </div>
 
     <!-- HOJA 1: NEGOCIOS -->
@@ -132,9 +195,9 @@
 
       <div class="drive-box">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-          <span style="font-size:0.86rem;">📂 <b>Carpeta Google Drive:</b> Carga fotos de tu carpeta o pega enlace directo.</span>
+          <span style="font-size:0.86rem;"><i class="ph-fill ph-folder-open"></i> <b>Carpeta Google Drive:</b> Carga fotos de tu carpeta o pega enlace directo.</span>
           <button type="button" class="btn-3d btn-cyan" style="padding:0.45rem 0.85rem; font-size:0.8rem;" onclick="sincronizarCarpetaDrive()">
-            🔄 Leer Carpeta Drive
+            <i class="ph-bold ph-arrows-clockwise"></i> Leer Carpeta Drive
           </button>
         </div>
         <div id="driveGallery" class="drive-gallery" style="display:none;"></div>
@@ -159,14 +222,14 @@
             <input type="text" id="nombre" required placeholder="Ej. El Encanto Amazónico">
           </div>
           <div class="form-group">
-            <label>Categoría *</label>
-            <select id="categoria">
-              <option value="Amazónico">🌴 Amazónico</option>
-              <option value="Pollería">🍗 Pollería</option>
-              <option value="Cevichería">🐟 Cevichería</option>
-              <option value="Café & Postres">🍰 Café & Postres</option>
-              <option value="Fast Food">🍔 Fast Food</option>
-            </select>
+            <label>Tipo de Negocio / Clasificación *</label>
+            <div class="cat-row">
+              <select id="categoria" onchange="actualizarVistaCategoria()"></select>
+              <button type="button" class="btn-3d btn-purple" style="padding:0.65rem 0.85rem;" title="Crear nueva clasificación" onclick="irACrearClasificacion()">
+                <i class="ph-bold ph-plus"></i>
+              </button>
+            </div>
+            <div id="badgeCategoriaSeleccionada" class="cat-preview-badge"></div>
           </div>
           <div class="form-group">
             <label>Precio Promedio</label>
@@ -213,8 +276,8 @@
         </div>
 
         <div style="display:flex; gap:0.7rem; flex-wrap:wrap; align-items:center;">
-          <button type="button" class="btn-3d btn-yellow" onclick="capturarGPS()">📍 Usar mi GPS</button>
-          <button type="submit" class="btn-3d btn-pink">💾 Guardar y Migrar Negocio</button>
+          <button type="button" class="btn-3d btn-yellow" onclick="capturarGPS()"><i class="ph-bold ph-navigation-arrow"></i> Usar mi GPS</button>
+          <button type="submit" class="btn-3d btn-pink"><i class="ph-bold ph-floppy-disk"></i> Guardar y Migrar Negocio</button>
         </div>
       </form>
 
@@ -224,7 +287,7 @@
         <thead>
           <tr>
             <th>Negocio</th>
-            <th>Categoría</th>
+            <th>Clasificación</th>
             <th>WhatsApp</th>
             <th>GPS</th>
           </tr>
@@ -253,7 +316,7 @@
             <datalist id="listaNegociosDatalist"></datalist>
           </div>
         </div>
-        <button type="submit" class="btn-3d btn-cyan">➕ Agregar Plato y Migrar</button>
+        <button type="submit" class="btn-3d btn-cyan"><i class="ph-bold ph-plus-circle"></i> Agregar Plato y Migrar</button>
       </form>
 
       <div id="toastPlato" class="status-toast"></div>
@@ -269,20 +332,200 @@
         <tbody id="tablaPlatos"></tbody>
       </table>
     </div>
+
+    <!-- PESTAÑA 3: CLASIFICACIONES E ÍCONOS MODERNOS -->
+    <div class="panel" id="tabClasificaciones">
+      <h2 style="font-size:1.3rem; font-weight:900; margin-bottom:0.4rem;">Tipos de Negocio y Clasificaciones</h2>
+      <p style="font-size:0.9rem; color:#cbd5e1; margin-bottom:1.1rem;">
+        Elige una clasificación existente o crea una nueva seleccionando un ícono moderno.
+      </p>
+
+      <form id="formClasificacion" onsubmit="agregarClasificacion(event)">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Nombre de la Nueva Clasificación *</label>
+            <input type="text" id="nuevaCatNombre" required placeholder="Ej. Parrillas, Chifa, Heladería, Juguería...">
+          </div>
+          <div class="form-group">
+            <label>Vista Previa</label>
+            <div id="vistaPreviaNuevaCat" class="cat-preview-badge" style="margin-top:0.2rem; font-size:0.95rem; padding:0.55rem 1rem;"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Selecciona un Ícono Moderno *</label>
+          <div id="iconPicker" class="icon-picker"></div>
+        </div>
+
+        <button type="submit" class="btn-3d btn-pink">
+          <i class="ph-bold ph-sparkle"></i> Guardar Clasificación
+        </button>
+      </form>
+
+      <div id="toastCat" class="status-toast"></div>
+
+      <h3 style="font-size:1.05rem; font-weight:800; margin-top:1.6rem; color:var(--yellow);">Clasificaciones Disponibles</h3>
+      <div id="listaClasificaciones" class="cat-chips"></div>
+    </div>
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxftXz49jEumdy7Zt3HmvnIZsTAxcDXhoVHQC1GDftVvi0JRCn9dz53hJKcOAVI3y_t/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbypTwp_WNCh1fAKRpj4TJgO00MO0j3jukAMdf_Q2km4JO76vI4f3uN-HbpsYTbO_Klj/exec";
+
+    const ICONOS_MODERNOS = [
+      { clase: "ph-fill ph-leaf", etiqueta: "Amazónico / Natural" },
+      { clase: "ph-fill ph-drumstick", etiqueta: "Pollería / Alitas" },
+      { clase: "ph-fill ph-fish", etiqueta: "Cevichería / Mariscos" },
+      { clase: "ph-fill ph-coffee", etiqueta: "Café / Cafetería" },
+      { clase: "ph-fill ph-cake", etiqueta: "Postres / Repostería" },
+      { clase: "ph-fill ph-hamburger", etiqueta: "Fast Food / Burgers" },
+      { clase: "ph-fill ph-pizza", etiqueta: "Pizzería" },
+      { clase: "ph-fill ph-flame", etiqueta: "Parrillas / Brasas" },
+      { clase: "ph-fill ph-bowl-steam", etiqueta: "Sopas / Chifa / Caldos" },
+      { clase: "ph-fill ph-bowl-food", etiqueta: "Comida Criolla / Menú" },
+      { clase: "ph-fill ph-ice-cream", etiqueta: "Heladería / Snacks" },
+      { clase: "ph-fill ph-beer-stein", etiqueta: "Bar / Tapas" },
+      { clase: "ph-fill ph-cookie", etiqueta: "Panadería" },
+      { clase: "ph-fill ph-wine", etiqueta: "Bistró / Gourmet" },
+      { clase: "ph-fill ph-carrot", etiqueta: "Saludable / Vegano" },
+      { clase: "ph-fill ph-storefront", etiqueta: "General" }
+    ];
+
+    const CLASIFICACIONES_INICIALES = [
+      { nombre: "Amazónico", icono: "ph-fill ph-leaf" },
+      { nombre: "Pollería", icono: "ph-fill ph-drumstick" },
+      { nombre: "Cevichería", icono: "ph-fill ph-fish" },
+      { nombre: "Café & Postres", icono: "ph-fill ph-coffee" },
+      { nombre: "Fast Food", icono: "ph-fill ph-hamburger" },
+      { nombre: "Parrillas", icono: "ph-fill ph-flame" },
+      { nombre: "Chifa & Wok", icono: "ph-fill ph-bowl-steam" },
+      { nombre: "Pizzería", icono: "ph-fill ph-pizza" }
+    ];
 
     let negocios = JSON.parse(localStorage.getItem("gastromap_negocios")) || [];
     let platos = JSON.parse(localStorage.getItem("gastromap_platos")) || [];
+    let clasificaciones = JSON.parse(localStorage.getItem("gastromap_clasificaciones"));
+    if (!Array.isArray(clasificaciones) || clasificaciones.length === 0) {
+      clasificaciones = [...CLASIFICACIONES_INICIALES];
+      localStorage.setItem("gastromap_clasificaciones", JSON.stringify(clasificaciones));
+    }
+
+    let iconoSeleccionado = ICONOS_MODERNOS[0].clase;
     let fotoBase64 = "";
 
     function cambiarTab(idTab, btn) {
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.getElementById(idTab).classList.add("active");
-      btn.classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function irACrearClasificacion() {
+      const botones = document.querySelectorAll(".tab-btn");
+      cambiarTab("tabClasificaciones", botones[2]);
+      document.getElementById("nuevaCatNombre").focus();
+    }
+
+    function renderIconPicker() {
+      const picker = document.getElementById("iconPicker");
+      picker.innerHTML = "";
+      ICONOS_MODERNOS.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `icon-option ${item.clase === iconoSeleccionado ? "active" : ""}`;
+        btn.title = item.etiqueta;
+        btn.innerHTML = `<i class="${item.clase}"></i>`;
+        btn.onclick = () => {
+          iconoSeleccionado = item.clase;
+          renderIconPicker();
+          actualizarVistaPreviaNuevaCat();
+        };
+        picker.appendChild(btn);
+      });
+      actualizarVistaPreviaNuevaCat();
+    }
+
+    function actualizarVistaPreviaNuevaCat() {
+      const nombreInput = document.getElementById("nuevaCatNombre").value.trim() || "Nueva Clasificación";
+      const el = document.getElementById("vistaPreviaNuevaCat");
+      el.innerHTML = `<i class="${iconoSeleccionado}"></i> <span>${nombreInput}</span>`;
+    }
+
+    document.getElementById("nuevaCatNombre").addEventListener("input", actualizarVistaPreviaNuevaCat);
+
+    function agregarClasificacion(e) {
+      e.preventDefault();
+      const nombre = document.getElementById("nuevaCatNombre").value.trim();
+      if (!nombre) return;
+
+      const existente = clasificaciones.find(c => c.nombre.toLowerCase() === nombre.toLowerCase());
+      if (existente) {
+        existente.icono = iconoSeleccionado;
+      } else {
+        clasificaciones.push({ nombre, icono: iconoSeleccionado });
+      }
+
+      localStorage.setItem("gastromap_clasificaciones", JSON.stringify(clasificaciones));
+      renderSelectClasificaciones(nombre);
+      renderListaClasificaciones();
+      document.getElementById("nuevaCatNombre").value = "";
+      actualizarVistaPreviaNuevaCat();
+      mostrarToast("toastCat", `✅ Clasificación "${nombre}" guardada y lista para elegir.`);
+    }
+
+    function eliminarClasificacion(nombre) {
+      if (clasificaciones.length <= 1) {
+        return mostrarToast("toastCat", "⚠️ Debe mantenerse al menos una clasificación.", true);
+      }
+      clasificaciones = clasificaciones.filter(c => c.nombre !== nombre);
+      localStorage.setItem("gastromap_clasificaciones", JSON.stringify(clasificaciones));
+      renderSelectClasificaciones();
+      renderListaClasificaciones();
+      mostrarToast("toastCat", `🗑️ Clasificación "${nombre}" eliminada.`);
+    }
+
+    function renderSelectClasificaciones(seleccionarNombre = "") {
+      const select = document.getElementById("categoria");
+      const valorActual = seleccionarNombre || select.value;
+      select.innerHTML = "";
+
+      clasificaciones.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.nombre;
+        opt.textContent = c.nombre;
+        select.appendChild(opt);
+      });
+
+      if (valorActual && clasificaciones.some(c => c.nombre === valorActual)) {
+        select.value = valorActual;
+      } else if (clasificaciones.length > 0) {
+        select.value = clasificaciones[0].nombre;
+      }
+      actualizarVistaCategoria();
+    }
+
+    function actualizarVistaCategoria() {
+      const nombre = document.getElementById("categoria").value;
+      const catObj = clasificaciones.find(c => c.nombre === nombre) || { nombre, icono: "ph-fill ph-storefront" };
+      const badge = document.getElementById("badgeCategoriaSeleccionada");
+      badge.innerHTML = `<i class="${catObj.icono}"></i> <span>${catObj.nombre}</span>`;
+    }
+
+    function renderListaClasificaciones() {
+      const cont = document.getElementById("listaClasificaciones");
+      cont.innerHTML = "";
+      clasificaciones.forEach(c => {
+        const chip = document.createElement("div");
+        chip.className = "cat-chip";
+        chip.innerHTML = `
+          <i class="${c.icono}"></i>
+          <span>${c.nombre}</span>
+          <button type="button" title="Eliminar clasificación" onclick="eliminarClasificacion('${c.nombre.replace(/'/g, "\\'")}')">
+            <i class="ph-bold ph-x-circle"></i>
+          </button>
+        `;
+        cont.appendChild(chip);
+      });
     }
 
     function convertirDrive(url) {
@@ -315,7 +558,7 @@
     }
 
     function capturarGPS() {
-      if (!navigator.geolocation) return alert("GPS no disponible.");
+      if (!navigator.geolocation) return mostrarToast("toastNegocio", "⚠️ GPS no disponible en este navegador.", true);
       navigator.geolocation.getCurrentPosition(pos => {
         document.getElementById("lat").value = pos.coords.latitude.toFixed(6);
         document.getElementById("lng").value = pos.coords.longitude.toFixed(6);
@@ -389,6 +632,7 @@
       localStorage.setItem("gastromap_negocios", JSON.stringify(negocios));
 
       document.getElementById("formNegocio").reset();
+      renderSelectClasificaciones();
       document.getElementById("imgPreview").style.display = "none";
       fotoBase64 = "";
       renderTablas();
@@ -420,31 +664,44 @@
       mostrarToast("toastPlato", "✅ Plato agregado (3 columnas: Plato, Precio, Nombre del Negocio).");
     }
 
-    async function migrarTodoAPaginaPrincipal() {
+    async function migrarTodoAPaginaPrincipal(mostrarConfirmacion = false) {
       try {
         const res = await fetch(`${APPS_SCRIPT_URL}?action=getAll`);
         const data = await res.json();
         if (Array.isArray(data.negocios)) {
           negocios = data.negocios;
           localStorage.setItem("gastromap_negocios", JSON.stringify(negocios));
+          data.negocios.forEach(n => {
+            if (n.categoria && !clasificaciones.some(c => c.nombre.toLowerCase() === String(n.categoria).toLowerCase())) {
+              clasificaciones.push({ nombre: String(n.categoria), icono: "ph-fill ph-storefront" });
+            }
+          });
+          localStorage.setItem("gastromap_clasificaciones", JSON.stringify(clasificaciones));
+          renderSelectClasificaciones();
+          renderListaClasificaciones();
         }
         if (Array.isArray(data.platos)) {
           platos = data.platos;
           localStorage.setItem("gastromap_platos", JSON.stringify(platos));
         }
         renderTablas();
-        alert("🚀 Información sincronizada desde Google Sheets/Drive y migrada a la página principal.");
+        if (mostrarConfirmacion) {
+          mostrarToast("toastNegocio", "🚀 Información sincronizada desde Google Sheets/Drive y migrada a la página principal.");
+        }
       } catch (e) {
         console.error(e);
-        alert("⚠️ No se pudo sincronizar con el servidor en este momento; se mantienen los datos locales.");
+        if (mostrarConfirmacion) {
+          mostrarToast("toastNegocio", "⚠️ No se pudo sincronizar con el servidor en este momento; se mantienen los datos locales.", true);
+        }
       }
     }
 
-    function mostrarToast(id, msg) {
+    function mostrarToast(id, msg, esError = false) {
       const el = document.getElementById(id);
       el.textContent = msg;
+      el.className = esError ? "status-toast error" : "status-toast";
       el.style.display = "block";
-      setTimeout(() => el.style.display = "none", 3500);
+      setTimeout(() => el.style.display = "none", 3800);
     }
 
     function renderTablas() {
@@ -454,7 +711,9 @@
       dl.innerHTML = "";
 
       negocios.forEach(n => {
-        tbNeg.innerHTML += `<tr><td><b>${n.nombre}</b></td><td>${n.categoria}</td><td>${n.whatsapp}</td><td>${n.lat}, ${n.lng}</td></tr>`;
+        const catObj = clasificaciones.find(c => c.nombre.toLowerCase() === String(n.categoria || "").toLowerCase());
+        const iconoHtml = catObj ? `<i class="${catObj.icono}" style="color:var(--cyan); margin-right:4px;"></i>` : "";
+        tbNeg.innerHTML += `<tr><td><b>${n.nombre}</b></td><td>${iconoHtml}${n.categoria || ""}</td><td>${n.whatsapp}</td><td>${n.lat}, ${n.lng}</td></tr>`;
         dl.innerHTML += `<option value="${n.nombre}">`;
       });
 
@@ -465,8 +724,11 @@
       });
     }
 
+    renderIconPicker();
+    renderSelectClasificaciones();
+    renderListaClasificaciones();
     renderTablas();
-    migrarTodoAPaginaPrincipal();
+    migrarTodoAPaginaPrincipal(false);
   </script>
 </body>
 </html>
